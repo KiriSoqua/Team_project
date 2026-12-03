@@ -100,13 +100,11 @@ def final_lines(level, history):
     if level is None:
         return [
             "Итог: не определён.",
-            "Почему: ни одного правильного ответа."
-
+            "Почему: ни одного правильного ответа.",
         ]
-    
     return [
         f"Итог: уровень {level}.",
-        f"Почему: последний правильный ответ — на уровне {level}."
+        f"Почему: последний правильный ответ — на уровне {level}.",
     ]
 
 
@@ -114,90 +112,60 @@ def stable_level(history):
     """Задание 6 (дополнительное). Самый высокий уровень, где у человека
     хотя бы два верных ответа, или None.
     """
-    count = 0
-    lik = []
-    for i in range (1,6):
-        count = 0
-        for level, result in history:
-            if level == i and result == "верно":
-                count = count+1
-                if count == 2:
-                    lik.append(i)
-    if lik != []:
-        lik = max(lik)
-        level = lik
-        return level
-    else:
-        return None
-
-
+    best_level = None
+    for target_level in range(1, 6):
+        correct_count = sum(
+            1 for lvl, res in history if lvl == target_level and res == "верно"
+        )
+        if correct_count >= 2:
+            best_level = target_level
+    return best_level
 
 
 def stable_lines(level, history):
-
-    if level is None:
+    """Задание 6 (дополнительное). Строки итога для устойчивого правила."""
+    if level is None or not history:
         return [
             "Итог: не определён.",
-            "Почему: ни одного правильного ответа.",
+            "Почему: нет уровня хотя бы с двумя правильными ответами.",
         ]
-    else:
 
-        count1 = 0
-        count2 = 0
+    correct_here = sum(
+        1 for lvl, res in history if lvl == level and res == "верно"
+    )
+    total_here = sum(1 for lvl, _ in history if lvl == level)
 
-
-        for level1, result in history:
-        
-
-            if level == level1 and result == "верно":
-
-                count1 = count1+1
-            elif level == level1 and result == "неверно":
-                count2 = count2+1
-
-        if level != 5:
-            level_up = level+1
-            count3 =0
-            count4=0
-
-            for level1, result in history:
-            
-
-                if level_up == level1 and result == "верно":
-
-                    count3 = count3+1
-                elif level_up == level1 and result == "неверно":
-                    count4 = count4+1
-
-            if count3 ==0:
-                return[ f'Итог: уровень {level}. ',
+    if level < 5:
+        next_lvl = level + 1
+        correct_next = sum(
+            1 for lvl, res in history if lvl == next_lvl and res == "верно"
+        )
+        total_next = sum(1 for lvl, _ in history if lvl == next_lvl)
+        if correct_next == 0:
+            return [
+                f"Итог: уровень {level}.",
                 (
-                    f'Почему: уровень {level} — самый высокий, где у тебя {count1} '
-                    f'верных ответа ({count1} из {count1+count2}). '
-                    f'На уровне {level_up} верных ответов нет ({count3} из {count3+count4}).'
+                    f"Почему: уровень {level} — самый высокий, где у тебя "
+                    f"{correct_here} верных ответа ({correct_here} из {total_here}). "
+                    f"На уровне {next_lvl} верных ответов нет ({correct_next} из {total_next})."
                 ),
-                ]
-            else:
-                return[ f'Итог: уровень {level}. '
-                (
-                    f'Почему: уровень {level} — самый высокий, где у тебя {count1} '
-                    f'верных ответа ({count1} из {count1+count2}). '
-                    f'На уровне {level_up} верных ответов({count3} из {count3+count4}).'
-                ),
-                ]
-
-        else:
-            return [f'Итог: уровень {level}. ',
-            (
-                f'Почему: уровень {level} — самый высокий, где у тебя {count1} '
-                f'верных ответа ({count1} из {count1+count2}).'
-            ),
             ]
+        return [
+            f"Итог: уровень {level}.",
+            (
+                f"Почему: уровень {level} — самый высокий, где у тебя "
+                f"{correct_here} верных ответа ({correct_here} из {total_here}). "
+                f"На уровне {next_lvl} верных ответов ({correct_next} из {total_next})."
+            ),
+        ]
 
-
-
-
-
+    return [
+        f"Итог: уровень {level}.",
+        (
+            f"Почему: уровень {level} — самый высокий, где у тебя "
+            f"{correct_here} верных ответа ({correct_here} из {total_here})."
+        ),
+    ]
 
 
 def save_result(name, level, asked, correct):
@@ -208,7 +176,7 @@ def save_result(name, level, asked, correct):
     Пока тело простейшее: ничего не записывается.
     """
     level_str = "не определён" if level is None else str(level)
-    with open(RESULTS, "a", encoding = "utf-8") as f:
+    with open(RESULTS, "a", encoding="utf-8") as f:
         f.write(f"{name};{level_str};{asked};{correct}\n")
     return None
 
